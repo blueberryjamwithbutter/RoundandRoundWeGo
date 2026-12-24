@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Same faces different hair</title>
+<meta name="claude:search" content="A scrapbook-style music player for a family photo book. A vinyl record spins on a collage of sheet music, torn paper and tape; each scanned code opens one song, its title hidden until play is pressed and then written in by hand. Dots on the paper show which page of the book the song belongs to.">
+<link href="https://fonts.googleapis.com/css2?family=Shadows+Into+Light&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{--c:#E8823A;--ink:#3a2418}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:#c9ab88 url(bg.jpg) center/cover;display:grid;place-items:center;min-height:100svh;overflow:hidden;font-family:"Shadows Into Light",cursive;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+body::before{content:"";position:fixed;inset:0;backdrop-filter:blur(14px) brightness(.8)}
+.stage{position:relative;width:min(100vw,125svh);aspect-ratio:5/4;container-type:inline-size;overflow:hidden;box-shadow:0 10px 30px rgba(40,22,10,.35)}
+.bg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.rec{position:absolute;left:-36.8%;top:6.5%;width:76.3%;aspect-ratio:1;border-radius:50%;background:url(vinyl.webp) center/cover;animation:spin 2.4s linear infinite;animation-play-state:paused}
+.rec.on{animation-play-state:running}
+.rec i{position:absolute;inset:32.8%;border-radius:50%;background:var(--c);mix-blend-mode:multiply;opacity:.85}
+@keyframes spin{to{transform:rotate(360deg)}}
+.top{position:absolute;left:6.65%;top:18.625%;width:33.05%;pointer-events:none}
+.dots{position:absolute;left:17.5%;width:35%;top:2.6%;display:flex;justify-content:space-between;align-items:center}
+.dots a{width:4cqw;aspect-ratio:1;border-radius:50%;background:#1a1210;display:block}
+.dots a.on{background:var(--c)}
+.dots a:focus-visible{outline:.3cqw solid #1a1210;outline-offset:.5cqw}
+.bar{position:absolute;left:39.25%;width:44.75%;top:48.75%;height:1.75cqw;background:rgba(46,21,16,.22);cursor:pointer}
+.bar span{display:block;height:100%;width:0;background:#2e1510}
+.time{position:absolute;right:16.9%;top:51%;font:400 2.8cqw/1 "Patrick Hand",cursive;font-variant-numeric:tabular-nums;white-space:nowrap}
+.btn{position:absolute;left:54%;top:54.6%;width:10.3%;aspect-ratio:1;border-radius:50%;border:0;padding:0;cursor:pointer;
+background:color-mix(in srgb,var(--c) 40%,#6B5446);display:grid;place-items:center}
+.btn svg{width:44%;height:44%;fill:#f6efe2;display:block}
+.btn:focus-visible{outline:.4cqw solid #2e1510;outline-offset:.6cqw}
+.tape{position:absolute;left:52%;top:53.25%;width:14.25%;height:3.4cqw;background:rgba(236,232,218,.82);transform:rotate(-1deg);pointer-events:none;box-shadow:0 .1cqw .3cqw rgba(0,0,0,.08)}
+.note{position:absolute;left:40%;top:76%;width:52%;height:17%;display:grid;place-items:center;transform:rotate(-1deg);text-align:center}
+.note h1{margin:0;font-weight:400;font-size:5cqw;line-height:1.05;padding:0 4%;clip-path:inset(0 100% 0 0);transition:clip-path 1.6s ease}
+.note.show h1{clip-path:inset(0 0 0 0)}
+</style>
+<main class="stage">
+<img class="bg" src="bg.jpg" alt="">
+<div class="rec" id="rec" aria-hidden="true"><i></i></div>
+<img class="top" src="top.webp" alt="">
+<nav class="dots" id="dots" aria-label="Pages"></nav>
+<div class="bar" id="bar" role="slider" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><span id="fill"></span></div>
+<button class="btn" id="play" aria-label="Play"></button><i class="tape"></i>
+<div class="time"><span id="cur">00:00</span>–<span id="dur">00:00</span></div>
+<div class="note" id="note" aria-live="polite"><h1 id="title"></h1></div>
+</main>
+<audio id="a" preload="metadata"></audio>
+<script>
+{
+const L=[["as","As","as.mp3","#7A4A2E"],["christmas","What Christmas Means to Me","christmas.mp3","#BE2625"],["california","California Love","california.mp3","#88B7C6"],["doforlove","Do For Love","doforlove.mp3","#8C4731"],["alien","Alien Superstar","alien.mp3","#AB4C4F"],["golden","Golden","golden.mp3","#E8823A"],["interview","Nanny and I","interview.mp3","#C5923E"]];
+const $=i=>document.getElementById(i),a=$('a'),p=$('play'),r=$('rec'),nt=$('note'),fill=$('fill'),bar=$('bar');
+const PLAY='<svg viewBox="0 0 24 24"><path d="M7.5 4.5v15l12.5-7.5z"/></svg>',PAUSE='<svg viewBox="0 0 24 24"><path d="M6 5h4.5v14H6zM13.5 5H18v14h-4.5z"/></svg>';
+p.innerHTML=PLAY;
+$('dots').innerHTML=L.map((s,i)=>`<a href="#${s[0]}" aria-label="Song ${i+1}"></a>`).join('');
+const load=()=>{const k=location.hash.slice(1);const s=L.find(x=>x[0]===k)||L.find(x=>x[0]==='golden');
+a.pause();r.classList.remove('on');p.innerHTML=PLAY;p.setAttribute('aria-label','Play');const h=$('title');h.style.transition='none';nt.classList.remove('show');void h.offsetWidth;h.textContent=s[1];requestAnimationFrame(()=>requestAnimationFrame(()=>{h.style.transition=''}));document.documentElement.style.setProperty('--c',s[3]);a.src=s[2];a.load();
+document.querySelectorAll('.dots a').forEach(d=>d.classList.toggle('on',d.getAttribute('href')==='#'+s[0]));fill.style.width='0';$('cur').textContent='00:00';$('dur').textContent='00:00'};
+load();addEventListener('hashchange',load);
+const f=s=>isFinite(s)?String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0'):'0:00';
+p.addEventListener('click',async()=>{if(a.paused){try{await a.play()}catch(e){}}else a.pause()});
+a.addEventListener('play',()=>{p.innerHTML=PAUSE;p.setAttribute('aria-label','Pause');r.classList.add('on');nt.classList.add('show')});
+a.addEventListener('pause',()=>{p.innerHTML=PLAY;p.setAttribute('aria-label','Play');r.classList.remove('on')});
+a.addEventListener('loadedmetadata',()=>{$('dur').textContent=f(a.duration)});
+a.addEventListener('timeupdate',()=>{const pc=a.duration?a.currentTime/a.duration*100:0;fill.style.width=pc+'%';bar.setAttribute('aria-valuenow',Math.round(pc));$('cur').textContent=f(a.currentTime)});
+bar.addEventListener('click',e=>{const b=bar.getBoundingClientRect();if(a.duration)a.currentTime=(e.clientX-b.left)/b.width*a.duration});
+bar.addEventListener('keydown',e=>{if(e.key==='ArrowRight')a.currentTime+=5;if(e.key==='ArrowLeft')a.currentTime-=5});
+}
+</script>
+</body>
+</html>
